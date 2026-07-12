@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sana Özel Bir Sürpriz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-bg:#fdf1f4;
+    --blush-bg-2:#fbe4ea;
+    --petal:#f6c9d8;
+    --rose:#e896ae;
+    --berry:#b23f66;
+    --deep-berry:#7a2748;
+    --gold:#dcab7c;
+    --ink:#4a2536;
+    --ink-soft:#8a5c6f;
+    --paper:#fffaf9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, var(--blush-bg-2), transparent 55%),
+      radial-gradient(circle at 85% 90%, var(--petal), transparent 50%),
+      var(--blush-bg);
+    font-family:'Jost', sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:0 0 60px 0;
+  }
+  h1,h2,.display{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    color:var(--deep-berry);
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* progress */
+  .progress-wrap{
+    position:fixed; top:18px; left:50%; transform:translateX(-50%);
+    display:flex; gap:10px; z-index:50;
+    background:rgba(255,250,249,0.7);
+    backdrop-filter:blur(6px);
+    padding:8px 16px; border-radius:999px;
+    box-shadow:0 2px 12px rgba(122,39,72,0.08);
+  }
+  .progress-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--petal);
+    transition:all .5s ease;
+  }
+  .progress-dot.done{ background:var(--berry); transform:scale(1.15); }
+  .progress-dot.current{ background:var(--rose); box-shadow:0 0 0 4px rgba(232,150,174,0.35); }
+
+  .music-btn{
+    position:fixed; top:18px; right:18px; z-index:50;
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--petal);
+    background:rgba(255,250,249,0.85);
+    backdrop-filter:blur(6px);
+    font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 12px rgba(122,39,72,0.08);
+    transition:transform .2s ease;
+  }
+  .music-btn:hover{ transform:scale(1.08); }
+
+  .back-btn{
+    position:fixed; top:18px; left:18px; z-index:50;
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--petal);
+    background:rgba(255,250,249,0.85);
+    backdrop-filter:blur(6px);
+    font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 12px rgba(122,39,72,0.08);
+    transition:transform .2s ease, opacity .2s ease;
+    color:var(--berry);
+  }
+  .back-btn:hover{ transform:scale(1.08); }
+  .back-btn.hidden-btn{ opacity:0; pointer-events:none; }
+
+  .stage{
+    display:none;
+    width:100%;
+    max-width:640px;
+    padding:120px 24px 40px;
+    min-height:100vh;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    opacity:0;
+  }
+  .stage.active{ display:flex; animation:fadeIn .9s ease forwards; }
+  @keyframes fadeIn{ from{opacity:0; margin-top:14px;} to{opacity:1; margin-top:0;} }
+
+  .eyebrow{
+    letter-spacing:.28em; text-transform:uppercase; font-size:12px;
+    color:var(--ink-soft); margin-bottom:10px; font-weight:500;
+  }
+  .lead{ font-size:17px; color:var(--ink-soft); max-width:440px; margin:10px auto 28px; line-height:1.6; }
+
+  .btn{
+    font-family:'Jost', sans-serif;
+    background:var(--berry);
+    color:#fff;
+    border:none;
+    padding:14px 34px;
+    border-radius:999px;
+    font-size:15px;
+    letter-spacing:.03em;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(178,63,102,0.28);
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 12px 24px rgba(178,63,102,0.35); background:var(--deep-berry); }
+  .btn:disabled{ opacity:.35; cursor:default; transform:none; box-shadow:none; }
+  .btn.ghost{
+    background:transparent; color:var(--berry); border:1.5px solid var(--rose);
+    box-shadow:none;
+  }
+  .btn.ghost:hover{ background:rgba(232,150,174,0.12); color:var(--deep-berry); }
+
+  /* --- Stage 0: Envelope --- */
+  .envelope-scene{ position:relative; width:220px; height:150px; margin:0 auto 34px; cursor:pointer; }
+  .envelope-back{
+    position:absolute; inset:0;
+    background:linear-gradient(160deg, var(--rose), var(--berry));
+    border-radius:10px;
+    box-shadow:0 20px 40px rgba(122,39,72,0.25);
+  }
+  .envelope-flap{
+    position:absolute; top:0; left:0; width:100%; height:78px;
+    background:linear-gradient(160deg, var(--petal), var(--rose));
+    clip-path:polygon(0 0, 100% 0, 50% 85%);
+    border-radius:10px 10px 0 0;
+    transform-origin:top;
+    transition:transform 1s cubic-bezier(.6,.1,.3,1);
+    z-index:3;
+  }
+  .envelope-scene.open .envelope-flap{ transform:rotateX(180deg); }
+  .envelope-heart{
+    position:absolute; left:50%; top:52px; transform:translate(-50%,0) scale(1);
+    font-size:26px; z-index:2; transition:all .9s ease .3s;
+  }
+  .envelope-scene.open .envelope-heart{ transform:translate(-50%,-70px) scale(1.3); opacity:0; }
+  .envelope-front{
+    position:absolute; inset:0; border-radius:10px;
+    background:linear-gradient(160deg, var(--rose), var(--berry));
+    z-index:1;
+  }
+
+  /* --- floating hearts ambient --- */
+  .ambient-heart{
+    position:fixed; pointer-events:none; opacity:.35; color:var(--rose);
+    font-size:18px; animation:floatUp linear infinite;
+    z-index:0;
+  }
+  @keyframes floatUp{
+    from{ transform:translateY(0) rotate(0deg); opacity:0;}
+    10%{opacity:.5;}
+    to{ transform:translateY(-110vh) rotate(30deg); opacity:0; }
+  }
+
+  /* --- Stage cards --- */
+  .card-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    width:100%; max-width:520px; margin:10px auto 26px;
+  }
+  .flip-card{ perspective:1000px; height:130px; cursor:pointer; }
+  .flip-inner{
+    position:relative; width:100%; height:100%; transition:transform .7s cubic-bezier(.6,.1,.3,1);
+    transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+  .flip-front,.flip-back{
+    position:absolute; inset:0; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    backface-visibility:hidden; padding:10px;
+  }
+  .flip-front{
+    background:linear-gradient(150deg, var(--petal), var(--rose));
+    font-size:28px; color:#fff;
+    box-shadow:0 6px 16px rgba(178,63,102,0.18);
+  }
+  .flip-back{
+    background:var(--paper);
+    transform:rotateY(180deg);
+    font-size:12.5px; line-height:1.35; color:var(--deep-berry);
+    border:1.5px solid var(--petal);
+    font-family:'Cormorant Garamond', serif; font-size:15px; font-weight:500;
+  }
+  .cards-status{ font-size:13px; color:var(--ink-soft); margin-bottom:6px; }
+
+  /* --- Stage: photo memories (open book, two facing pages, 4 items per spread) --- */
+  .memory-book-wrap{
+    width:100%; max-width:346px; margin:10px auto 8px;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .book-viewport{
+    position:relative; width:800px; height:400px;
+    display:flex; align-items:center; justify-content:center;
+    perspective:1700px;
+    touch-action:pan-y;
+  }
+  .book-page{
+    position:absolute; inset:0;
+    display:flex;
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--paper);
+    box-shadow:0 18px 34px rgba(122,39,72,0.28), 0 0 0 1px rgba(220,171,124,0.35);
+    transition:transform .65s cubic-bezier(.5,.05,.2,1), opacity .5s ease, box-shadow .6s ease;
+    backface-visibility:hidden;
+    transform-style:preserve-3d;
+  }
+  .book-leaf{
+  flex:1;
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  grid-template-rows:repeat(2, 1fr);
+  gap:8px;
+  padding:16px 12px;
+  background:var(--paper);
+  }
+  .book-leaf.leaf-left{ box-shadow:inset -8px 0 14px -10px rgba(74,37,54,0.35); }
+  .book-leaf.leaf-right{ box-shadow:inset 8px 0 14px -10px rgba(74,37,54,0.35); }
+  .book-spine{
+    width:10px; flex-shrink:0;
+    background:linear-gradient(to right, rgba(122,39,72,0.18), rgba(122,39,72,0.4), rgba(122,39,72,0.18));
+  }
+  .book-cell{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  .book-media{
+    flex:1; min-height:0; border-radius:8px; overflow:hidden;
+    background:var(--blush-bg-2);
+  }
+  .book-media img, .book-media video{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .book-caption{
+    font-family:'Cormorant Garamond', serif; font-size:10.5px; line-height:1.25;
+    color:var(--ink-soft); text-align:center; margin-top:4px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .photo-nav{ display:flex; align-items:center; gap:18px; margin-top:14px; }
+  .nav-arrow{
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--rose); background:var(--paper);
+    color:var(--berry); font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .nav-arrow:hover{ background:var(--petal); transform:scale(1.08); }
+  .photo-counter{ font-size:13px; color:var(--ink-soft); min-width:56px; text-align:center; }
+  .photo-dots{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:280px; margin-top:14px; }
+  .photo-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--petal); cursor:pointer;
+    transition:all .3s ease;
+  }
+  .photo-dot.active{ background:var(--berry); transform:scale(1.3); }
+  .photo-dot.seen{ background:var(--rose); }
+
+  /* --- Stage: catch hearts --- */
+  .catch-field{
+    position:relative; width:100%; max-width:520px; height:340px;
+    background:var(--paper);
+    border-radius:22px;
+    box-shadow:0 10px 30px rgba(178,63,102,0.12);
+    overflow:hidden; margin:6px auto 22px;
+    border:1.5px solid var(--blush-bg-2);
+  }
+  .pop-heart{
+    position:absolute; font-size:30px; cursor:pointer;
+    background:none; border:none; line-height:1;
+    animation:pop-in .4s ease;
+    filter:drop-shadow(0 4px 6px rgba(178,63,102,0.2));
+  }
+  @keyframes pop-in{ from{transform:scale(0);} to{transform:scale(1);} }
+  .catch-count{ font-size:14px; color:var(--ink-soft); margin-bottom:12px; }
+
+  /* --- Stage: scratch card --- */
+  .scratch-wrap{
+    position:relative; width:100%; max-width:420px; height:220px;
+    margin:6px auto 26px; border-radius:18px; overflow:hidden;
+    box-shadow:0 10px 30px rgba(178,63,102,0.15);
+  }
+  .scratch-message{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:24px; background:var(--paper);
+    font-family:'Cormorant Garamond', serif; font-size:20px; color:var(--deep-berry); font-weight:500;
+  }
+  #scratchCanvas{ position:absolute; inset:0; touch-action:none; cursor:pointer; }
+  .scratch-hint{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; margin-bottom:22px; }
+
+  /* --- Stage: memory match --- */
+  .memory-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    width:100%; max-width:420px; margin:8px auto 22px;
+  }
+  .mem-card{ perspective:800px; height:78px; cursor:pointer; }
+  .mem-inner{
+    position:relative; width:100%; height:100%; transition:transform .5s ease;
+    transform-style:preserve-3d;
+  }
+  .mem-card.flipped .mem-inner, .mem-card.matched .mem-inner{ transform:rotateY(180deg); }
+  .mem-front,.mem-back{
+    position:absolute; inset:0; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    backface-visibility:hidden; font-size:26px;
+  }
+  .mem-front{ background:linear-gradient(150deg, var(--rose), var(--berry)); color:#fff; font-size:16px; }
+  .mem-back{ background:var(--paper); transform:rotateY(180deg); border:1.5px solid var(--petal); }
+  .mem-card.matched .mem-back{ background:var(--blush-bg-2); }
+
+  /* --- Stage: photo puzzle --- */
+  .puzzle-wrap{ display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+  .puzzle-hint{ display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .puzzle-hint span{ font-size:11.5px; color:var(--ink-soft); letter-spacing:.05em; }
+  .puzzle-wrap{ --piece-size:56px; }
+  .puzzle-board{
+    position:relative;
+    width:calc(var(--piece-size) * 5);
+    height:calc(var(--piece-size) * 5);
+    display:grid;
+    grid-template-columns:repeat(5, var(--piece-size));
+    grid-template-rows:repeat(5, var(--piece-size));
+  }
+  .puzzle-slot{
+    width:var(--piece-size);
+    height:var(--piece-size);
+    box-sizing:border-box;
+    border:1px dashed rgba(178,63,102,0.28);
+  }
+  .puzzle-tray{
+    width:calc(var(--piece-size) * 5); max-width:100%; height:calc(var(--piece-size) + 34px);
+    display:flex; flex-wrap:nowrap; gap:8px; align-items:center;
+    padding:10px; background:var(--blush-bg-2); border-radius:12px;
+    overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .puzzle-piece{
+    width:var(--piece-size);
+    height:var(--piece-size);
+    min-width:var(--piece-size);
+    flex-shrink:0;
+    border-radius:6px;
+    box-shadow:0 4px 10px rgba(122,39,72,0.25);
+    cursor:grab;
+    touch-action:none;
+    background-repeat:no-repeat;
+    border:1.5px solid #fff;
+    box-sizing:border-box;
+  }
+  .puzzle-piece:active{ cursor:grabbing; }
+  .puzzle-piece.dragging{
+    position:fixed; z-index:9999; pointer-events:auto;
+    box-shadow:0 14px 26px rgba(122,39,72,0.35);
+    transform:scale(1.08);
+  }
+  .puzzle-piece.placed{
+    box-shadow:none; border:none; border-radius:0; cursor:default;
+    animation:piecePop .35s ease;
+  }
+  @keyframes piecePop{ from{ transform:scale(1.15); opacity:.6; } to{ transform:scale(1); opacity:1; } }
+
+  /* --- Page loader --- */
+  .page-loader{
+    position:fixed; inset:0; z-index:999;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px;
+    background:
+      radial-gradient(circle at 15% 10%, var(--blush-bg-2), transparent 55%),
+      radial-gradient(circle at 85% 90%, var(--petal), transparent 50%),
+      var(--blush-bg);
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  .page-loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-heart{ font-size:44px; animation:beat 1.1s ease-in-out infinite; }
+  .loader-text{
+    font-family:'Cormorant Garamond', serif; font-weight:500; font-size:16px;
+    color:var(--ink-soft); letter-spacing:.05em;
+  }
+
+  /* --- Final --- */
+  .final-heart{ font-size:48px; margin-bottom:10px; animation:beat 1.4s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+  .final-msg{ font-size:22px; line-height:1.6; max-width:480px; color:var(--deep-berry); font-weight:500; }
+  .signature{ margin-top:26px; font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--ink-soft); font-size:16px; }
+  .confetti-piece{
+    position:fixed; top:-20px; font-size:16px; z-index:5; pointer-events:none;
+    animation:confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall{
+    to{ transform:translateY(105vh) rotate(360deg); opacity:0.2; }
+  }
+  .confetti-burst-piece{
+    position:fixed; bottom:-30px; font-size:20px; z-index:60; pointer-events:none;
+    animation:confetti-burst cubic-bezier(.15,.7,.3,1) forwards;
+  }
+  @keyframes confetti-burst{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:1; }
+    70%{ opacity:1; }
+    100%{ transform:translate(var(--drift), -115vh) rotate(var(--spin)); opacity:0; }
+  }
+  .btn:not(:disabled):hover{
+    background:var(--deep-berry);
+    color:#fff;
+}
+
+  .btn.ghost:hover{
+      background:var(--rose);
+      color:#fff;
+  }
+
+  .nav-arrow:hover{
+      background:var(--berry);
+      color:#fff;
+  }
+
+    .music-btn:hover,
+    .back-btn:hover{
+      background:var(--petal);
+      color:var(--deep-berry);
+  }
+  .book-cell{
+    transition:transform .3s ease;
+  }
+
+  @media (hover:hover) and (pointer:fine){
+    .book-cell:hover{
+      transform:translateY(-6px) scale(1.06);
+      z-index:10;
+    }
+  }
+
+.puzzle-hint-image{
+  position:relative;
+  width:130px;
+  height:130px;
+  border-radius:8px;
+  border:2px solid var(--petal);
+  box-shadow:0 4px 12px rgba(178,63,102,0.18);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+.puzzle-hint-image img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.puzzle-hint-cover{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  border-radius:8px;
+  background:rgba(232,150,174,0.75);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+
+  font-size:32px;
+  transition:opacity .35s ease;
+}
+
+.puzzle-hint.revealed .puzzle-hint-cover{
+  opacity:0;
+  pointer-events:none;
+}
+  /* =========================
+   MOBILE BOOK DESIGN
+   ========================= */
+
+@media (max-width: 600px){
+
+  .stage{
+    padding:100px 16px 32px;
+  }
+
+  .card-grid{
+    grid-template-columns:repeat(2, 1fr);
+  }
+
+  .progress-wrap{
+    gap:7px;
+    padding:8px 12px;
+  }
+
+  #stage2{
+    padding-left: 12px;
+    padding-right: 12px;
+    overflow-x: hidden;
+  }
+
+  #stage2 .lead{
+    font-size: 14px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+    max-width: 330px;
+  }
+
+  .memory-book-wrap{
+    width: 100%;
+    max-width: 100%;
+    margin: 4px auto 8px;
+  }
+
+  .book-viewport{
+    width: calc(100vw - 24px);
+    height: 330px;
+    max-width: 430px;
+    perspective: 1200px;
+  }
+
+  .book-page{
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+  }
+
+  .book-leaf{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 8px 6px;
+  }
+
+  .book-leaf.leaf-solo{
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .book-spine{
+    width: 5px;
+  }
+
+  .book-cell{
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .book-media{
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 5px;
+  }
+
+  .book-media img,
+  .book-media video{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .book-caption{
+    font-size: 8px;
+    line-height: 1.1;
+    margin-top: 3px;
+    padding: 0 2px;
+
+    overflow: hidden;
+    white-space: normal;
+
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+}
+
+  .leaf-solo .book-caption{
+    font-size: 10.5px;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+
+  .photo-nav{
+    margin-top: 12px;
+    gap: 22px;
+  }
+
+  .nav-arrow{
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
+
+  .photo-dots{
+    margin-top: 10px;
+    max-width: 260px;
+  }
+
+  #stage2Next{
+    margin-top: 16px !important;
+  }
+
+  .catch-field{
+    height: min(340px, 62vh);
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-loader" id="pageLoader">
+  <div class="loader-heart">💗</div>
+  <div class="loader-text">Hazırlanıyor...</div>
+</div>
+
+<audio id="bgMusic" src="song.mp3" loop preload="metadata"></audio>
+
+<div class="progress-wrap" id="progressWrap"></div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Müziği aç/kapat">🔈</button>
+<button class="back-btn hidden-btn" id="backBtn" onclick="goBack()" title="Geri dön">‹</button>
+<div id="ambientLayer"></div>
+
+<!-- STAGE 0: ENVELOPE -->
+<section class="stage active" id="stage0">
+  <div class="eyebrow">sana özel</div>
+  <h1 style="font-size:32px; margin:0 0 6px;">Bir Sürprizin Var</h1>
+  <p class="lead">Küçük bir yolculuğa çıkıyoruz. Zarfı açarak başlayalım mı?</p>
+  <div class="envelope-scene" id="envelopeScene" onclick="openEnvelope()">
+    <div class="envelope-back"></div>
+    <div class="envelope-heart">💗</div>
+    <div class="envelope-flap"></div>
+  </div>
+  <button class="btn" id="envelopeBtn" onclick="openEnvelope()">Zarfı Aç</button>
+</section>
+
+<!-- STAGE 1: CARDS -->
+<section class="stage" id="stage1">
+  <div class="eyebrow">birinci durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Küçük Notlar</h2>
+  <p class="lead">Her biri seninle ilgili küçük bir düşünce saklıyor. Hepsini çevir.</p>
+  <div class="cards-status" id="cardsStatus">0 / 6 açıldı</div>
+  <div class="card-grid" id="cardGrid"></div>
+  <button class="btn" id="stage1Next" disabled onclick="goTo(2)">Devam Et</button>
+</section>
+
+<!-- STAGE 2: PHOTO MEMORIES (memory book, 4 per page) -->
+<section class="stage" id="stage2">
+  <div class="eyebrow">ikinci durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Anılarımız</h2>
+  <p class="lead">Birlikte biriktirdiğimiz kareler ve anlar. Kaydırarak ya da oklarla sayfaları çevirebilirsin.</p>
+  <div class="memory-book-wrap">
+    <div class="book-viewport" id="bookViewport"></div>
+    <div class="photo-nav">
+      <button class="nav-arrow" onclick="prevPage()" aria-label="Önceki sayfa">‹</button>
+      <div class="photo-counter" id="photoCounter">1 / 6</div>
+      <button class="nav-arrow" onclick="nextPage()" aria-label="Sonraki sayfa">›</button>
+    </div>
+    <div class="photo-dots" id="photoDots"></div>
+  </div>
+  <button class="btn" id="stage2Next" onclick="goTo(3)" style="margin-top:22px;">Devam Et</button>
+</section>
+
+<!-- STAGE 3: CATCH HEARTS -->
+<section class="stage" id="stage3">
+  <div class="eyebrow">üçüncü durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Kalpleri Yakala</h2>
+  <p class="lead">Ekranda beliren kalplere dokun, hepsini topla.</p>
+  <div class="catch-count" id="catchCount">0 / 12 kalp toplandı</div>
+  <div class="catch-field" id="catchField"></div>
+  <div style="display:flex; gap:10px;">
+    <button class="btn ghost" onclick="restartCatchGame()">Yeniden Başlat</button>
+    <button class="btn" id="stage3Next" disabled onclick="goTo(4)">Devam Et</button>
+  </div>
+</section>
+
+<!-- STAGE 4: SCRATCH -->
+<section class="stage" id="stage4">
+  <div class="eyebrow">dördüncü durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Gizli Mesaj</h2>
+  <p class="lead">Parmağınla ya da farenle kazı, altındaki mesajı ortaya çıkar.</p>
+  <div class="scratch-wrap">
+    <div class="scratch-message">Biricik sevgilim, sana her gün yeniden ve daha fazla aşık oluyorum. İyi ki varsın ve iyi ki benimlesin. Seni çok seviyorum. 💌</div>
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+  <div class="scratch-hint" id="scratchHint">%0 ortaya çıktı</div>
+  <button class="btn" id="stage4Next" disabled onclick="goTo(5)">Devam Et</button>
+</section>
+
+<!-- STAGE 5: MEMORY -->
+<section class="stage" id="stage5">
+  <div class="eyebrow">beşinci durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Eşini Bul</h2>
+  <p class="lead">Aynı sembolleri eşleştir, son sürprizin kilidini aç.</p>
+  <div class="catch-count" id="memStatus">0 / 8 eşleşti</div>
+  <div class="memory-grid" id="memGrid"></div>
+  <button class="btn" id="stage5Next" disabled onclick="goTo(6)">Devam Et</button>
+</section>
+
+<!-- STAGE 6: PUZZLE -->
+<section class="stage" id="stage6">
+  <div class="eyebrow">son durak</div>
+  <h2 style="font-size:26px; margin:0 0 4px;">Bizim Fotoğrafımız</h2>
+  <p class="lead">Alttaki parçaları sürükleyip yukarıdaki doğru kareye bırak.</p>
+  <div class="puzzle-wrap" id="puzzleWrap">
+    <div class="puzzle-hint" id="puzzleHint" onclick="revealPuzzleHint()">
+      <div class="puzzle-hint-image">
+        <img id="puzzleHintImg" src="" alt="ipucu fotoğrafı">
+      <div class="puzzle-hint-cover">🙈</div>
+    </div>
+    <span id="puzzleHintText">GÖRMEK İÇİN DOKUN</span>
+  </div>
+    <div class="puzzle-board" id="puzzleBoard"></div>
+    <div class="catch-count" id="puzzleStatus">0 / 25 parça yerleşti</div>
+    <div class="puzzle-tray" id="puzzleTray"></div>
+  </div>
+  <div style="display:flex; gap:10px; margin-top:20px;">
+    <button class="btn ghost" onclick="restartPuzzle()">Yeniden Başlat</button>
+    <button class="btn" id="stage6Next" disabled onclick="goTo(7)">Devam Et</button>
+  </div>
+</section>
+
+<!-- STAGE 7: FINAL -->
+<section class="stage" id="stage7">
+  <div class="final-heart">💖</div>
+  <div class="eyebrow">sona geldik</div>
+  <h1 style="font-size:30px; margin:0 0 14px;">Buraya Kadar Geldiğin İçin Teşekkürler</h1>
+  <p class="final-msg">Biricik sevgilim, bu küçük yolculuğu sana hazırlarken bile yüzümde bir gülümseme vardı. Çünkü sen, günümü en sıradan anında bile güzelleştirmeyi biliyorsun; yanında geçirdiğim her dakika bir armağan gibi. Umarım bu sürpriz sana da benim hissettiğim kadarını, azıcık da olsa, hissettirmiştir.</p>
+  <p class="final-note">Not: Siteyi her açtığında yeni notlar ve puzzlelar seni bekliyor! 😘</p>
+  <div class="signature">— seni sonsuza dek sevecek olan, biricik sevgilin 💗</div>
+</section>
+
+<script>
+/* ---------------- progress ---------------- */
+const totalStages = 8;
+let currentStage = 0;
+const progressWrap = document.getElementById('progressWrap');
+for(let i=0;i<totalStages;i++){
+  const d = document.createElement('div');
+  d.className='progress-dot';
+  d.id='dot'+i;
+  progressWrap.appendChild(d);
+}
+function updateProgress(){
+  for(let i=0;i<totalStages;i++){
+    const d = document.getElementById('dot'+i);
+    d.className='progress-dot' + (i<currentStage?' done':'') + (i===currentStage?' current':'');
+  }
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.classList.toggle('hidden-btn', currentStage===0);
+}
+function goTo(n){
+  document.getElementById('stage'+currentStage).classList.remove('active');
+  currentStage = n;
+  document.getElementById('stage'+currentStage).classList.add('active');
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(n===2) initMemoryBook();
+  if(n===3) initCatchGame();
+  if(n===4) initScratch();
+  if(n===5) initMemory();
+  if(n===6) initPuzzle();
+  if(n===7){ launchConfetti(); }
+}
+function goBack(){
+  if(currentStage>0) goTo(currentStage-1);
+}
+updateProgress();
+
+/* ---------------- page loader ---------------- */
+(function(){
+  const loader = document.getElementById('pageLoader');
+  if(!loader) return;
+  const minDelay = 600;
+  const start = Date.now();
+  function hideLoader(){
+    if(loader.classList.contains('hidden')) return;
+    const wait = Math.max(0, minDelay - (Date.now() - start));
+    setTimeout(()=> loader.classList.add('hidden'), wait);
+  }
+  const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(hideLoader).catch(hideLoader);
+  window.addEventListener('load', hideLoader);
+  setTimeout(hideLoader, 3000); // safety net so it never gets stuck
+})();
+
+/* ---------------- ambient floating hearts ---------------- */
+const ambientLayer = document.getElementById('ambientLayer');
+function spawnAmbient(){
+  const h = document.createElement('div');
+  h.className='ambient-heart';
+  h.textContent = ['💗','🌸','✨'][Math.floor(Math.random()*3)];
+  h.style.left = Math.random()*100+'vw';
+  h.style.animationDuration = (8+Math.random()*8)+'s';
+  h.style.fontSize = (14+Math.random()*14)+'px';
+  ambientLayer.appendChild(h);
+  setTimeout(()=>h.remove(), 17000);
+}
+setInterval(spawnAmbient, 1400);
+
+/* ---------------- stage 0: envelope ---------------- */
+function openEnvelope(){
+  const scene = document.getElementById('envelopeScene');
+  if(scene.classList.contains('open')) return;
+  scene.classList.add('open');
+  document.getElementById('envelopeBtn').disabled = true;
+  attemptPlay();
+  sfxClick();
+  buzz(15);
+  setTimeout(()=> goTo(1), 900);
+}
+
+/* ---------------- background music (uploaded song) ---------------- */
+const bgMusic = document.getElementById('bgMusic');
+bgMusic.volume = 0.55;
+let musicOn = true;
+
+function attemptPlay(){
+  const p = bgMusic.play();
+  if(p && p.catch) p.catch(()=>{ /* still blocked; will retry on next interaction */ });
+}
+
+// try to start the instant the page is ready
+window.addEventListener('DOMContentLoaded', attemptPlay);
+attemptPlay();
+
+// if the browser blocked autoplay, the very first tap/click/key anywhere starts it
+function firstInteractionPlay(){
+  if(musicOn && bgMusic.paused) attemptPlay();
+  document.removeEventListener('click', firstInteractionPlay);
+  document.removeEventListener('touchstart', firstInteractionPlay);
+  document.removeEventListener('keydown', firstInteractionPlay);
+}
+document.addEventListener('click', firstInteractionPlay);
+document.addEventListener('touchstart', firstInteractionPlay);
+document.addEventListener('keydown', firstInteractionPlay);
+
+bgMusic.addEventListener('play', updateMusicIcons);
+bgMusic.addEventListener('pause', updateMusicIcons);
+
+function toggleMusic(){
+  musicOn = !musicOn;
+  if(musicOn){
+    attemptPlay();
+  } else {
+    bgMusic.pause();
+  }
+  updateMusicIcons();
+}
+
+function updateMusicIcons(){
+  const playing = !bgMusic.paused;
+  const icon = playing ? '🔊' : '🔈';
+  const btn = document.getElementById('musicBtn');
+  if(btn) btn.textContent = icon;
+}
+
+/* ---------------- tiny sound effects (generated in-browser, no extra files) ---------------- */
+let sfxCtx = null;
+function getSfxCtx(){
+  if(!sfxCtx){
+    try{ sfxCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ return null; }
+  }
+  if(sfxCtx.state === 'suspended') sfxCtx.resume().catch(()=>{});
+  return sfxCtx;
+}
+function playTone(freq, duration, type, volume, delay){
+  const ctx = getSfxCtx();
+  if(!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  const t0 = ctx.currentTime + (delay||0);
+  gain.gain.setValueAtTime(volume||0.12, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration);
+}
+function sfxPop(){ playTone(720, 0.1, 'sine', 0.12); }
+function sfxClick(){ playTone(500, 0.06, 'triangle', 0.08); }
+function sfxMismatch(){ playTone(240, 0.14, 'sine', 0.07); }
+function sfxSuccess(){
+  playTone(659, 0.1, 'sine', 0.12, 0);
+  playTone(784, 0.1, 'sine', 0.12, 0.09);
+  playTone(988, 0.16, 'sine', 0.12, 0.18);
+}
+function buzz(pattern){
+  if(navigator.vibrate) navigator.vibrate(pattern);
+}
+
+/* ---------------- stage 1: flip cards ---------------- */
+const allNoteTexts = [
+  "Gülüşün, günümü en güzelleştiren şey.",
+  "Yanımda olduğunda her şey biraz daha hafifliyor.",
+  "Seninle konuşurken zamanın nasıl geçtiğini anlamıyorum.",
+  "Küçük detayları hatırlaman beni hep şaşırtıyor.",
+  "İyi ki hayatıma girdin diye çok düşünüyorum.",
+  "Bu siteyi hazırlarken bile yüzümde gülümseme vardı.",
+  "Sesini duymak, en yorgun günümü bile toparlıyor.",
+  "Yanında kendim olabildiğim için sana minnettarım.",
+  "Sabah ilk mesajın günümün güzel başlamasını sağlıyor.",
+  "Beraber sessiz kalabilmemiz bile bana huzur veriyor.",
+  "Bana 'aşkımmm' yazdığında bile içimde kelebekler uçuyor.",
+  "Gözlerinin içine baktığımda kelimelere ihtiyacım kalmıyor.",
+  "Bana hep dürüst davranman, seni daha değerli kılıyor.",
+  "Küçük şakalarımıza gülerken zaman durur gibi oluyor.",
+  "Elini tuttuğumda dünya biraz daha güvenli hissettiriyor.",
+  "Beni en iyi halimle de en kötü halimle de seviyorsun.",
+  "Hayallerimi anlattığımda gözlerindeki ışığı seviyorum.",
+  "Yanımda olman, en büyük şansım.",
+  "Kahkahanı duyunca içimde bir şeyler yerine oturuyor.",
+  "Bana sabırla yaklaşman, seni daha da kıymetli yapıyor.",
+  "Seninle plan yapmak bile başlı başına bir mutluluk.",
+  "Beraber geçirdiğimiz sıradan anlar, benim için hiç sıradan değil.",
+  "Zor günlerimde bile yanımda olduğunu bilmek bana güç veriyor.",
+  "Seni düşünmek, günün ortasında bile beni gülümsetiyor.",
+  "Kendimi anlatabildiğim tek kişisin.",
+  "Beraber büyüdüğümüzü hissetmek çok kıymetli.",
+  "Sevgi dolu bakışların, en güvendiğim yer.",
+  "Sana sarılmak, güvende olduğumu hissettiriyor.",
+  "Küçük sürprizlerin, kalbimi hep ısıtıyor.",
+  "Seninle her şey daha anlamlı geliyor.",
+  "Bana inandığın kadar hiç kimse inanmamıştı.",
+  "Beraber sustuğumuz anlarda bile birbirimizi anlıyoruz.",
+  "Sana her gün yeniden aşık oluyorum.",
+  "Seninle geçirdiğim her an, biriktirmeye değer bir hazine.",
+  "Gülümsemen, benim için en güzel manzara.",
+  "Beni olduğum gibi kabul etmen çok değerli.",
+  "Sana anlatacak çok şeyim olduğunu hissetmek güzel.",
+  "Yanımdayken hiçbir şeyin eksik olmadığını hissediyorum.",
+  "Seninle kurduğumuz küçük dünya, en sevdiğim yer.",
+  "Bana verdiğin her destek, beni daha güçlü yapıyor.",
+  "Seni düşünürken yüzümde istemsiz bir gülümseme beliriyor.",
+  "Beraber yürüdüğümüz her yol, bana yeni bir anı bırakıyor.",
+  "Sabrınla, sevginle, varlığınla teşekkür ederim.",
+  "Sana güvenmek, hayatımda öğrendiğim en güzel şeylerden biri.",
+  "Seninle olan geleceğimizi düşünmek beni heyecanlandırıyor.",
+  "Bana hep en iyi halimi hatırlatıyorsun.",
+  "Yanında, kendimi hiç yargılanmadan ifade edebiliyorum.",
+  "Küçük anlarımızı büyük anılara dönüştürüyorsun.",
+  "Seni sevmek, hayatımda aldığım en güzel karar.",
+  "Bana sunduğun huzuru başka hiçbir yerde bulamıyorum.",
+  "Seninle geçen her gün, bir öncekinden daha değerli.",
+  "Seninle konuşmak, günün en sevdiğim kısmı.",
+  "Ne zaman seni görsem ilk kez görüyormuşum gibi heyecanlanıyorum.",
+  "Hayatımdaki en güzel tesadüflerden birisin.",
+  "Senin yanında saatlerin bu kadar hızlı geçmesine hâlâ sinir oluyorum.",
+  "Birlikte güldüğümüz saçma şeyleri bile çok seviyorum.",
+  "Sesindeki mutluluğu duyduğumda ben de mutlu oluyorum.",
+  "Seni mutlu görmek, beni de mutlu ediyor.",
+  "Yanında olduğumda başka hiçbir yerde olmak istemiyorum.",
+  "Seninle konuşacak konu bulmak için hiç çabalamam gerekmiyor.",
+  "Bazen sadece sana bakmak bile yetiyor.",
+  "Hayatımın bir parçası olduğun için kendimi çok şanslı hissediyorum.",
+  "Seninle tanışmadan önce seni bu kadar özleyebileceğimi bilmiyordum.",
+  "Mesajını gördüğümde yüzümde oluşan gülümsemeyi kontrol edemiyorum.",
+  "Senin yanında en saçma halimle bile rahat olabiliyorum.",
+  "Birlikte yaptığımız küçük şeyler, günümün en güzel anlarına dönüşüyor.",
+  "Seninle geçirdiğim zamanın hiçbir saniyesini gereksiz görmüyorum.",
+  "Beni dinlerken gerçekten anlamaya çalışmanı çok seviyorum.",
+  "Sana bir şey anlatmak için heyecanlanmak bile çok güzel.",
+  "İyi bir şey olduğunda ilk anlatmak istediğim kişilerden birisin.",
+  "Kötü bir gün geçirdiğimde aklıma gelmen bile beni rahatlatıyor.",
+  "Sana baktığımda geleceğe dair güzel şeyler hayal ediyorum.",
+  "Seninle daha yaşayacağımız çok fazla anı olduğunu düşünmek beni mutlu ediyor.",
+  "Her geçen gün seni biraz daha iyi tanımayı seviyorum.",
+  "Senin küçük alışkanlıklarını fark etmek hoşuma gidiyor.",
+  "Bazen söylediğin küçücük bir şeyi günlerce düşünüyorum.",
+  "Seninle geçirdiğim zamanın değerini her geçen gün daha iyi anlıyorum.",
+  "Hayatıma kattığın güzellikleri tek tek saymam mümkün değil.",
+  "Yanımda olmasan bile varlığını hissetmek bana iyi geliyor.",
+  "Sana sarıldığım anların biraz daha uzun sürmesini istiyorum.",
+  "Seninle vedalaşmayı hiçbir zaman sevmiyorum.",
+  "Seni özlemek bazen düşündüğümden çok daha kolay oluyor.",
+  "Birlikte geçireceğimiz bir günü düşünmek bile beni heyecanlandırıyor.",
+  "Senin mutluluğunu kendi mutluluğum kadar önemsiyorum.",
+  "Başardığın şeylerle gurur duymak bana ayrı bir mutluluk veriyor.",
+  "Kendine inanmadığın zamanlarda sana ne kadar özel olduğunu hatırlatmak istiyorum.",
+  "Her zaman yanında olamasam bile seni desteklemek istiyorum.",
+  "Senin için daha iyi biri olmak istememi sağlıyorsun.",
+  "Birlikte değişip büyümek bana çok güzel geliyor.",
+  "Aramızdaki küçük şeylerin bile bize özel olmasını seviyorum.",
+  "Sadece bizim anladığımız şeylere gülmek çok hoşuma gidiyor.",
+  "Bazen seni ne kadar sevdiğimi anlatacak doğru kelimeleri bulamıyorum.",
+  "Hayatımdaki yerini birkaç cümleyle anlatmak gerçekten imkânsız.",
+  "Sana alışmak değil, seni her gün biraz daha sevmek gibi hissediyorum.",
+  "Yanımda olduğunu bilmek bana tarif edemediğim bir huzur veriyor.",
+  "Seninle geçirdiğim her gün için içimden teşekkür etmek geliyor.",
+  "Ne kadar zaman geçerse geçsin sana karşı hissettiğim heyecanı kaybetmek istemiyorum.",
+  "Bir gün dönüp bugünlerimizi birlikte hatırlamak istiyorum.",
+  "Seninle daha yazacağımız çok fazla hikâyemiz olduğuna inanıyorum.",
+  "İyi ki seni tanımışım, iyi ki seni sevmişim."
+];
+
+// pick 6 random, non-repeating cards for this browser tab session (sessionStorage clears when tab closes)
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function getSessionCardPool(){
+  try{
+    let pool = JSON.parse(sessionStorage.getItem('cardPool') || 'null');
+    if(!pool || pool.length < 6){
+      pool = shuffle([...Array(allNoteTexts.length).keys()]);
+    }
+    const chosen = pool.slice(0, 6);
+    const remaining = pool.slice(6);
+    sessionStorage.setItem('cardPool', JSON.stringify(remaining));
+    return chosen;
+  }catch(e){
+    // sessionStorage unavailable (e.g. file:// restrictions in some browsers) — just pick 6 at random
+    return shuffle([...Array(allNoteTexts.length).keys()]).slice(0,6);
+  }
+}
+const noteTexts = getSessionCardPool().map(i => allNoteTexts[i]);
+
+let flippedCount = 0;
+function initCards(){
+  const grid = document.getElementById('cardGrid');
+  noteTexts.forEach((text, i)=>{
+    const card = document.createElement('div');
+    card.className='flip-card';
+    card.innerHTML = `
+      <div class="flip-inner">
+        <div class="flip-front">💌</div>
+        <div class="flip-back">${text}</div>
+      </div>`;
+    card.addEventListener('click', ()=>{
+      if(!card.classList.contains('flipped')){
+        card.classList.add('flipped');
+        sfxPop();
+        buzz(12);
+        flippedCount++;
+        document.getElementById('cardsStatus').textContent = flippedCount+' / 6 açıldı';
+        if(flippedCount===6){
+          document.getElementById('stage1Next').disabled=false;
+          sfxSuccess();
+          buzz([20,40,20]);
+        }
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+initCards();
+
+
+/* ---------------- stage 2: photo & video memory book ---------------- */
+// mixed media with placeholder captions — she'll edit these later
+const mediaList = [
+{type:'image', src:'photos/photo1.jpg', caption:"Sahilde çekindiğimiz güzel bir selfie"},
+{type:'image', src:'photos/photo2.jpg', caption:'Mezuniyet günümüz'},
+{type:'image', src:'photos/photo3.jpg', caption:'Otobüs beklerken bi tık sinirlemişim'},
+{type:'image', src:'photos/photo12.jpg', caption:'Gözüne güneş gelmesin diye centilmenlik'},
+{type:'image', src:'photos/photo4.jpg', caption:'Ufak bir öpücük'},
+{type:'image', src:'photos/photo13.jpg', caption:"Duru'da geçirdiğimiz güzel günlerden biri"},
+{type:'image', src:'photos/photo5.jpg', caption:'Okul dönüşü çok havalı bir selfie'},
+{type:'video', src:'videos/video1.mp4', caption:'İkimiz de çok yorgunduk ve çok tatlıydın'},
+
+{type:'image', src:'photos/photo14.jpg', caption:'Pamuk şekerli tatlı bir an'},
+{type:'image', src:'photos/photo6.jpg', caption:"Çuğra'da gün batımında selfie"},
+{type:'image', src:'photos/photo15.jpg', caption:"Bursa'da iki saat beklediğimiz(ben hariç) kahvaltı"},
+{type:'image', src:'photos/photo7.jpg', caption:'Sokakta yakaladığımız bir an'},
+{type:'image', src:'photos/photo16.jpg', caption:'Bitanemin ördüğü atkılarla selfie'},
+{type:'image', src:'photos/photo8.jpg', caption:'Pizettaları gömmüştük çok güzeldi'},
+{type:'image', src:'photos/photo17.jpg', caption:'Bebeğim yüzünü boyatmış'},
+{type:'video', src:'videos/video2.mp4', caption:'Günün küçük bir parçası'},
+
+{type:'image', src:'photos/photo9.jpg', caption:'Küçük bir sürpriz çiçek'},
+{type:'image', src:'photos/photo10.jpg', caption:'Kokina zamanı manitaya çiçek almaca'},
+{type:'image', src:'photos/photo11.jpg', caption:'Geçirdiğim en güzel doğum gününden bir kare'},
+{type:'image', src:'photos/photo18.jpg', caption:'Yolun ortasında ziyafet verdiğimiz bir kare'},
+{type:'image', src:'photos/photo19.jpg', caption:'Yol kenarında küçük bir öpücük anı'},
+{type:'image', src:'photos/photo20.jpg', caption:'Yine dershane çıkışı efsane selfielerden'},
+{type:'image', src:'photos/photo21.jpg', caption:'En güvende hissettiğim anlardan bir kare'},
+{type:'video', src:'videos/video3.mp4', caption:'Şakalaşırken bana piç dediğin video'},
+
+{type:'image', src:'photos/photo22.jpg', caption:'Klasik bayram provalarından bir selfie'},
+{type:'image', src:'photos/photo23.jpg', caption:'Kedi çocuğumuzla aile selfiesi'},
+{type:'image', src:'photos/photo24.jpg', caption:'Güneşli ve keyifli bir gün'},
+{type:'image', src:'photos/photo25.jpg', caption:'Allahım yine çok güzelsin'},
+{type:'image', src:'photos/photo26.jpg', caption:'Çok hoşuma giden havalı bir fotoğraf'},
+{type:'image', src:'photos/photo27.jpg', caption:'Aşırı sevgiden gelen manitayı yeme isteği'},
+{type:'image', src:'photos/photo28.jpg', caption:"Melek'le birlikte avmye gittiğimiz gün"},
+{type:'video', src:'videos/video4.mp4', caption:'Böyle bi manzarada herkes dürüm yiyemez'},
+
+{type:'image', src:'photos/photo29.jpeg', caption:'Allame açıp seyredilecek fotoğraf'},
+{type:'image', src:'photos/photo30.jpeg', caption:'Gezideki en hoş fotoğraf'},
+{type:'image', src:'photos/photo31.jpeg', caption:'Manitayla tarihi yerler gezmece'},
+{type:'image', src:'photos/photo32.jpeg', caption:'Gezide ufak ve tatlı bir mola'},
+{type:'image', src:'photos/photo33.jpeg', caption:'Otobüse binmeden son anlar'},
+{type:'image', src:'photos/photo34.jpeg', caption:'Sen çok güzelsin ben pezevenge benziyorum'},
+{type:'image', src:'photos/photo35.jpeg', caption:'Hafta sonu dershane günlerinden bir anı'},
+{type:'video', src:'videos/video5.mp4', caption:'MELEK ÇEKSENE MELEK'},
+
+{type:'image', src:'photos/photo36.jpeg', caption:'Küçük sünger adamlarımızla bir selfie'},
+{type:'image', src:'photos/photo37.jpeg', caption:"Monopoly'de biraz gerilmiştin"},
+{type:'image', src:'photos/photo38.jpeg', caption:'Sinemaya gittiğimiz çok tatlı bir gün'},
+{type:'image', src:'photos/photo39.jpeg', caption:"Aha burdada Avm'ye gidiyoz"},
+{type:'image', src:'photos/photo40.jpeg', caption:'Akşam vakti çok güzel bir selfie'},
+{type:'image', src:'photos/photo41.jpeg', caption:'Öğle arası gangle takılmaca'},
+{type:'image', src:'photos/photo42.jpeg', caption:'Doğum gününde çok özel bir selfie'},
+{type:'video', src:'videos/video6.mp4', caption:'Aşırı tatlı bir video'},
+
+{type:'image', src:'photos/photo43.jpeg', caption:'Kucağımda uyuya kaldığın öğle arası'}
+];
+
+
+// mobile shows one 2x2 block per page (4 items), desktop keeps the
+// two-page open-book spread (8 items: 4 left leaf + 4 right leaf)
+const isMobileBook = window.matchMedia('(max-width: 600px)').matches;
+const BOOK_CHUNK_SIZE = isMobileBook ? 4 : 8;
+
+// chunk into book pages
+const bookPages = [];
+
+for(let i = 0; i < mediaList.length; i += BOOK_CHUNK_SIZE){
+  bookPages.push(mediaList.slice(i, i + BOOK_CHUNK_SIZE));
+}
+
+let pageIndex = 0;
+let bookInit = false;
+const seenPages = new Set([0]);
+
+function initMemoryBook(){
+  if(bookInit) return;
+  bookInit = true;
+  const viewport = document.getElementById('bookViewport');
+
+  bookPages.forEach((page, pIdx)=>{
+    const pageEl = document.createElement('div');
+    pageEl.className = 'book-page';
+    pageEl.id = 'bookpage'+pIdx;
+
+    if(isMobileBook){
+      // mobile: single 2x2 block, no spine, no second leaf
+      const soloLeaf = document.createElement('div');
+      soloLeaf.className = 'book-leaf leaf-solo';
+
+      page.forEach((item, cIdx)=>{
+        const cell = document.createElement('div');
+        cell.className = 'book-cell';
+        const mediaTag = item.type==='video'
+          ? `<video id="media${pIdx}_${cIdx}" src="${item.src}" muted loop playsinline preload="metadata"></video>`
+          : `<img src="${item.src}" alt="anı ${pIdx*4+cIdx+1}" loading="lazy">`;
+        cell.innerHTML = `<div class="book-media">${mediaTag}</div><div class="book-caption">${item.caption}</div>`;
+        soloLeaf.appendChild(cell);
+      });
+
+      pageEl.appendChild(soloLeaf);
+    } else {
+      const leftLeaf = document.createElement('div');
+      leftLeaf.className = 'book-leaf leaf-left';
+      const rightLeaf = document.createElement('div');
+      rightLeaf.className = 'book-leaf leaf-right';
+      const spine = document.createElement('div');
+      spine.className = 'book-spine';
+
+      page.forEach((item, cIdx)=>{
+        const cell = document.createElement('div');
+        cell.className = 'book-cell';
+        const mediaTag = item.type==='video'
+          ? `<video id="media${pIdx}_${cIdx}" src="${item.src}" muted loop playsinline preload="metadata"></video>`
+          : `<img src="${item.src}" alt="anı ${pIdx*4+cIdx+1}" loading="lazy">`;
+        cell.innerHTML = `<div class="book-media">${mediaTag}</div><div class="book-caption">${item.caption}</div>`;
+        // first two items go on the left page, next two on the right page
+        (cIdx < 4 ? leftLeaf : rightLeaf).appendChild(cell);
+      });
+
+      pageEl.appendChild(leftLeaf);
+      pageEl.appendChild(spine);
+      pageEl.appendChild(rightLeaf);
+    }
+    viewport.appendChild(pageEl);
+  });
+
+  const dots = document.getElementById('photoDots');
+  bookPages.forEach((_, i)=>{
+    const d = document.createElement('div');
+    d.className = 'photo-dot' + (i===0?' active':'');
+    d.id = 'pdot'+i;
+    d.addEventListener('click', ()=> renderPage(i));
+    dots.appendChild(d);
+  });
+  renderPage(0);
+
+  // swipe support — locks out vertical page-scroll once a horizontal
+  // swipe is detected, so turning a page doesn't also scroll the site
+  let touchStartX = null, touchStartY = null, swipeLocked = false;
+  viewport.addEventListener('touchstart', e=>{
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    swipeLocked = false;
+  }, {passive:true});
+  viewport.addEventListener('touchmove', e=>{
+    if(touchStartX===null) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    const dy = e.touches[0].clientY - touchStartY;
+    if(!swipeLocked && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){
+      swipeLocked = true;
+    }
+    if(swipeLocked) e.preventDefault();
+  }, {passive:false});
+  viewport.addEventListener('touchend', e=>{
+    if(touchStartX===null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(swipeLocked){
+      if(dx > 40) prevPage();
+      else if(dx < -40) nextPage();
+    }
+    touchStartX = null; touchStartY = null; swipeLocked = false;
+  });
+}
+
+function renderPage(i){
+  pageIndex = i;
+  seenPages.add(i);
+  bookPages.forEach((page, idx)=>{
+    const el = document.getElementById('bookpage'+idx);
+    if(idx===i){
+      el.style.transformOrigin = 'center center';
+      el.style.opacity = '1';
+      el.style.transform = 'rotateY(0deg) scale(1)';
+      el.style.zIndex = 5;
+      el.style.pointerEvents = 'auto';
+      el.style.boxShadow = '0 14px 30px rgba(122,39,72,0.22)';
+    } else if(idx < i){
+      el.style.transformOrigin = 'left center';
+      el.style.opacity = '0';
+      el.style.transform = 'rotateY(-140deg) scale(0.92)';
+      el.style.zIndex = 1;
+      el.style.pointerEvents = 'none';
+      el.style.boxShadow = 'none';
+    } else {
+      el.style.transformOrigin = 'right center';
+      el.style.opacity = '0';
+      el.style.transform = 'rotateY(140deg) scale(0.92)';
+      el.style.zIndex = 1;
+      el.style.pointerEvents = 'none';
+      el.style.boxShadow = 'none';
+    }
+    // only videos on the active page play; every other video stays paused
+    page.forEach((item, cIdx)=>{
+      if(item.type==='video'){
+        const vid = document.getElementById(`media${idx}_${cIdx}`);
+        if(vid){
+          if(idx===i) vid.play().catch(()=>{});
+          else vid.pause();
+        }
+      }
+    });
+  });
+  document.getElementById('photoCounter').textContent = (i+1)+' / '+bookPages.length;
+  bookPages.forEach((_, idx)=>{
+    const dot = document.getElementById('pdot'+idx);
+    dot.className = 'photo-dot' + (idx===i?' active':(seenPages.has(idx)?' seen':''));
+  });
+}
+
+function nextPage(){
+  if(pageIndex < bookPages.length-1) renderPage(pageIndex+1);
+  else renderPage(0);
+}
+function prevPage(){
+  if(pageIndex > 0) renderPage(pageIndex-1);
+  else renderPage(bookPages.length-1);
+}
+
+
+/* ---------------- stage 3: catch hearts ---------------- */
+let caughtCount = 0;
+let catchStarted = false;
+let catchSpawnTimer = null;
+const catchTotal = 12;
+
+function spawnHeart(field){
+  const btn = document.createElement('button');
+  btn.className='pop-heart';
+  btn.textContent = ['💗','💖','💕'][Math.floor(Math.random()*3)];
+  const fw = field.clientWidth, fh = field.clientHeight;
+  btn.style.left = Math.random()*(fw-40)+'px';
+  btn.style.top = Math.random()*(fh-40)+'px';
+  let caught = false;
+  btn.addEventListener('click', ()=>{
+    if(caught) return;
+    caught = true;
+    btn.remove();
+    sfxPop();
+    buzz(12);
+    caughtCount++;
+    document.getElementById('catchCount').textContent = caughtCount+' / '+catchTotal+' kalp toplandı';
+    if(caughtCount>=catchTotal){
+      document.getElementById('stage3Next').disabled=false;
+      sfxSuccess();
+      buzz([20,40,20]);
+    }
+  });
+  field.appendChild(btn);
+  // if missed, it fades out and respawns another heart so a slow click never blocks progress
+  setTimeout(()=>{
+    if(!caught && btn.parentNode){
+      btn.remove();
+      if(caughtCount<catchTotal) spawnHeart(field);
+    }
+  }, 3200);
+}
+
+function initCatchGame(){
+  if(catchStarted) return;
+  catchStarted = true;
+  const field = document.getElementById('catchField');
+  let spawned = 0;
+  catchSpawnTimer = setInterval(()=>{
+    if(spawned>=catchTotal){ clearInterval(catchSpawnTimer); return; }
+    spawned++;
+    spawnHeart(field);
+  }, 550);
+}
+
+function restartCatchGame(){
+  clearInterval(catchSpawnTimer);
+  const field = document.getElementById('catchField');
+  field.innerHTML = '';
+  caughtCount = 0;
+  document.getElementById('catchCount').textContent = '0 / '+catchTotal+' kalp toplandı';
+  document.getElementById('stage3Next').disabled = true;
+  catchStarted = false;
+  initCatchGame();
+}
+
+/* ---------------- stage 3: scratch card ---------------- */
+let scratchInit = false;
+function initScratch(){
+  if(scratchInit) return;
+  scratchInit = true;
+  const canvas = document.getElementById('scratchCanvas');
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#e896ae';
+  ctx.fillRect(0,0,canvas.width, canvas.height);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '15px Jost, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('✨ kazımak için sürükle ✨', canvas.width/2, canvas.height/2);
+  ctx.globalCompositeOperation = 'destination-out';
+
+  let scratching = false;
+  let scratchedPixels = 0;
+  let checkCounter = 0;
+
+  function pos(e){
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {x: clientX-rect.left, y: clientY-rect.top};
+  }
+  function scratchAt(x,y){
+    ctx.beginPath();
+    ctx.arc(x,y,22,0,Math.PI*2);
+    ctx.fill();
+  }
+  let scratchRevealed = false;
+  function checkProgress(){
+    checkCounter++;
+    if(checkCounter % 8 !== 0) return;
+    const data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let cleared = 0;
+    for(let i=3;i<data.length;i+=4*20){ if(data[i]===0) cleared++; }
+    const pct = Math.min(100, Math.round(cleared / (data.length/4/20) * 100));
+    document.getElementById('scratchHint').textContent = '%'+pct+' ortaya çıktı';
+    if(pct>=55 && !scratchRevealed){
+      scratchRevealed = true;
+      document.getElementById('stage4Next').disabled=false;
+      sfxSuccess();
+      buzz([20,40,20]);
+    }
+  }
+  function start(e){ scratching=true; const p=pos(e); scratchAt(p.x,p.y); }
+  function move(e){ if(!scratching) return; e.preventDefault(); const p=pos(e); scratchAt(p.x,p.y); checkProgress(); }
+  function end(){ scratching=false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, {passive:true});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', end);
+}
+
+/* ---------------- stage 5: memory match ---------------- */
+let memoryInit = false;
+function initMemory(){
+  if(memoryInit) return;
+  memoryInit = true;
+  const symbols = ['💗','🌷','💌','✨','🌸','🦢','🎀','🕊️'];
+  let deck = [...symbols, ...symbols];
+  deck.sort(()=>Math.random()-0.5);
+  const grid = document.getElementById('memGrid');
+  let first = null, second = null, lock = false, matched = 0;
+
+  deck.forEach((sym)=>{
+    const card = document.createElement('div');
+    card.className='mem-card';
+    card.innerHTML = `
+      <div class="mem-inner">
+        <div class="mem-front">💗</div>
+        <div class="mem-back">${sym}</div>
+      </div>`;
+    card.dataset.sym = sym;
+    card.addEventListener('click', ()=>{
+      if(lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      card.classList.add('flipped');
+      sfxClick();
+      if(!first){ first = card; return; }
+      second = card;
+      lock = true;
+      if(first.dataset.sym === second.dataset.sym){
+        first.classList.add('matched');
+        second.classList.add('matched');
+        sfxPop();
+        buzz(15);
+        matched++;
+        document.getElementById('memStatus').textContent = matched+' / 8 eşleşti';
+        if(matched===8){
+          document.getElementById('stage5Next').disabled=false;
+          sfxSuccess();
+          buzz([20,40,20]);
+        }
+        first=null; second=null; lock=false;
+      } else {
+        setTimeout(()=>{
+          sfxMismatch();
+          first.classList.remove('flipped');
+          second.classList.remove('flipped');
+          first=null; second=null; lock=false;
+        }, 700);
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- stage 6: photo jigsaw puzzle ---------------- */
+let puzzleInit = false;
+const PUZZLE_POOL = Array.from({length:42}, (_, i) => `photos/pzl${i+1}.jpg`);
+const PUZZLE_COLS = 5, PUZZLE_ROWS = 5;
+
+// desktop keeps the original 56px pieces; on narrow phones the board
+// shrinks just enough to fit comfortably with room to spare
+function computePieceSize(){
+  const wrap = document.getElementById('puzzleWrap');
+  const available = window.innerWidth - 40;
+  const size = Math.max(40, Math.min(56, Math.floor(available / PUZZLE_COLS)));
+  wrap.style.setProperty('--piece-size', size+'px');
+  return size;
+}
+
+function shuffleArr(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function revealPuzzleHint(){
+  const hint = document.getElementById('puzzleHint');
+
+  if(hint.classList.contains('revealed')) return;
+
+  hint.classList.add('revealed');
+
+  document.getElementById('puzzleHintText').textContent = 'İPUCU';
+}
+
+function restartPuzzle(){
+  document.getElementById('puzzleBoard').innerHTML = '';
+  document.getElementById('puzzleTray').innerHTML = '';
+  document.getElementById('puzzleStatus').textContent = '0 / 25 parça yerleşti';
+  document.getElementById('stage6Next').disabled = true;
+  const hint = document.getElementById('puzzleHint');
+  hint.classList.remove('revealed');
+  document.getElementById('puzzleHintText').textContent = 'GÖRMEK İÇİN DOKUN';
+  puzzleInit = false;
+  initPuzzle();
+}
+
+function initPuzzle(){
+  if(puzzleInit) return;
+  puzzleInit = true;
+
+  const PIECE = computePieceSize();
+
+  // a fresh, random photo for this puzzle each time the site is opened
+  const PUZZLE_IMG = PUZZLE_POOL[Math.floor(Math.random()*PUZZLE_POOL.length)];
+  document.getElementById('puzzleHintImg').src = PUZZLE_IMG;
+
+  const board = document.getElementById('puzzleBoard');
+  const tray = document.getElementById('puzzleTray');
+  let placedCount = 0;
+  const total = PUZZLE_COLS*PUZZLE_ROWS;
+
+  // build board slots
+  for(let idx=0; idx<total; idx++){
+    const slot = document.createElement('div');
+    slot.className = 'puzzle-slot';
+    slot.id = 'slot'+idx;
+    slot.dataset.index = idx;
+    board.appendChild(slot);
+  }
+
+  // build shuffled pieces in the tray
+  const order = shuffleArr([...Array(total).keys()]);
+  order.forEach(idx=>{
+    const row = Math.floor(idx/PUZZLE_COLS);
+    const col = idx % PUZZLE_COLS;
+    const piece = document.createElement('div');
+    piece.className = 'puzzle-piece';
+    piece.dataset.correct = idx;
+    piece.style.backgroundImage = `url('${PUZZLE_IMG}')`;
+    piece.style.backgroundSize = `${PIECE*PUZZLE_COLS}px ${PIECE*PUZZLE_ROWS}px`;
+    piece.style.backgroundPosition = `-${col*PIECE}px -${row*PIECE}px`;
+    tray.appendChild(piece);
+    attachDrag(piece);
+  });
+
+  function attachDrag(piece){
+    let offsetX = 0, offsetY = 0;
+
+    piece.addEventListener('pointerdown', (e)=>{
+      if(piece.classList.contains('placed')) return;
+      e.preventDefault();
+      const rect = piece.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      piece.setPointerCapture(e.pointerId);
+      piece.classList.add('dragging');
+      piece.style.left = rect.left+'px';
+      piece.style.top = rect.top+'px';
+
+      function onMove(ev){
+        piece.style.left = (ev.clientX - offsetX)+'px';
+        piece.style.top = (ev.clientY - offsetY)+'px';
+      }
+      function onUp(ev){
+        piece.removeEventListener('pointermove', onMove);
+        piece.removeEventListener('pointerup', onUp);
+        piece.classList.remove('dragging');
+        piece.style.left = '';
+        piece.style.top = '';
+
+        const dropX = ev.clientX, dropY = ev.clientY;
+        const under = document.elementFromPoint(dropX, dropY);
+        const slot = under ? under.closest('.puzzle-slot') : null;
+
+        if(slot && !slot.classList.contains('filled') && slot.dataset.index === piece.dataset.correct){
+          slot.appendChild(piece);
+          slot.classList.add('filled');
+          piece.classList.add('placed');
+          sfxPop();
+          buzz(15);
+          placedCount++;
+          document.getElementById('puzzleStatus').textContent = placedCount+' / '+total+' parça yerleşti';
+          if(placedCount===total){
+            document.getElementById('stage6Next').disabled=false;
+            sfxSuccess();
+            buzz([25,50,25,50,40]);
+            launchConfettiBurst();
+          }
+        } else {
+          tray.appendChild(piece);
+        }
+      }
+      piece.addEventListener('pointermove', onMove);
+      piece.addEventListener('pointerup', onUp);
+    });
+  }
+}
+
+/* ---------------- stage 5: confetti (final page, gentle fall) ---------------- */
+function launchConfetti(){
+  const pieces = ['💗','🌸','✨','🌷','💖'];
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className='confetti-piece';
+      el.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+      el.style.left = Math.random()*100+'vw';
+      el.style.fontSize = (14+Math.random()*14)+'px';
+      el.style.animationDuration = (3+Math.random()*2.5)+'s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 6000);
+    }, i*80);
+  }
+}
+
+/* ---------------- puzzle completion: sudden burst from the bottom ---------------- */
+function launchConfettiBurst(){
+  const pieces = ['💗','🌸','✨','🌷','💖','🎉'];
+  for(let i=0;i<55;i++){
+    const el = document.createElement('div');
+    el.className='confetti-burst-piece';
+    el.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.fontSize = (16+Math.random()*16)+'px';
+    el.style.setProperty('--drift', (Math.random()*220-110)+'px');
+    el.style.setProperty('--spin', (Math.random()*720-360)+'deg');
+    el.style.animationDuration = (1.1+Math.random()*0.9)+'s';
+    el.style.animationDelay = (Math.random()*0.15)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 2400);
+  }
+}
+</script>
+</body>
+</html>
